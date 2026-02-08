@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Dashboard - LANCE</title>
+  <style>
+    /* your styles unchanged */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("static/loginbg.gif") no-repeat center center fixed;
+      background-size: 100% 100%;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header { background: linear-gradient(135deg, #FF914D, #FF6A3D); color: #fff; text-align: center; padding: 20px; font-size: 28px; font-weight: 800; width: 100%; box-shadow: 0px 4px 10px rgba(0,0,0,0.25);}
+    .container { width: 95%; max-width: 1000px; margin: 30px auto; padding: 25px; background: rgba(255, 255, 255, 0.88); border-radius: 16px; box-shadow: 0px 8px 20px rgba(0,0,0,0.2); animation: fadeIn 1s ease-in-out;}
+    h2 { margin: 20px 0 10px; font-size: 22px; color: #333; }
+    .card { background: #fff; border-left: 5px solid #FF6A3D; padding: 16px; border-radius: 12px; margin: 10px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.08);}
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    label { font-size: 14px; font-weight: 600; color: #444;}
+    input, select { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px;}
+    input:focus, select:focus { border-color: #FF7E42; outline: none; box-shadow: 0px 0px 6px rgba(255,126,66,0.5);}
+    table { width: 100%; border-collapse: collapse; margin-top: 12px;}
+    th, td { padding: 12px 10px; border-bottom: 1px solid #ddd; text-align: left;}
+    th { background: linear-gradient(135deg, #FF914D, #FF6A3D); color: #fff;}
+    .btn { background: linear-gradient(135deg, #FF914D, #FF6A3D); color: #fff; border: none; border-radius: 8px; padding: 12px 16px; font-weight: bold; cursor: pointer; transition: 0.3s;}
+    .btn:hover { background: linear-gradient(135deg, #FF7E42, #FF5433);}
+    .status { margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid #ccc;}
+    .success { background: #ecfdf5; border-color: #10b981; }
+    .error { background: #fef2f2; border-color: #ef4444; }
+    .slots { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .slot-btn { padding: 8px 12px; border: 1px solid #FF6A3D; background: #fff; border-radius: 999px; cursor: pointer; }
+    .slot-btn:hover { background: #fff5f2; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px);} to { opacity: 1; transform: translateY(0);} }
+    @media (max-width: 800px) { .row { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header>LANCE</header>
+
+  <div class="container">
+    <h2>Patient Details</h2>
+    <div id="patient-details" class="card">Loading patient info…</div>
+
+    <h2>Previous Consultations</h2>
+    <div class="row">
+      <button class="btn" onclick="loadConsultations()">View My Consultations</button>
+    </div>
+    <div id="consultations"></div>
+
+    <h2>Search Doctor Availability</h2>
+    <div class="row">
+      <div style="flex:1">
+        <label for="doctorName">Doctor Name</label>
+        <input id="doctorName" placeholder="e.g., dije" />
+      </div>
+      <div style="flex:1">
+        <label for="date">Date (YYYY-M-D)</label>
+        <input id="date" type="date" />
+      </div>
+    </div>
+    <button class="btn" onclick="checkAvailability()">Check Availability</button>
+    <div id="availableSlots"></div>
+
+    <h2 id="book">Book Consultation</h2>
+    <div class="row">
+      <div style="flex:1">
+        <label for="bookDoctor">Doctor Name</label>
+        <input id="bookDoctor" />
+      </div>
+      <div style="flex:1">
+        <label for="bookDate">Date (YYYY-M-D)</label>
+        <input id="bookDate" type="date" />
+      </div>
+      <div style="flex:1">
+        <label for="bookSlot">Slot</label>
+        <input id="bookSlot" />
+      </div>
+      <div style="flex:1">
+        <label for="bookBill">Bill</label>
+        <select id="bookBill">
+          <option value="true" selected>true</option>
+          <option value="false">false</option>
+        </select>
+      </div>
+    </div>
+    <button id="bookBtn" class="btn" onclick="bookConsultation()">Book Now</button>
+    <div id="bookingStatus"></div>
+
+    <!-- 🔹 New All Doctors Availability Section -->
+    <h2>All Doctors Availability</h2>
+    <div class="row">
+      <button class="btn" onclick="loadAllAvailability()">Load All Availability</button>
+    </div>
+    <div id="allAvail"></div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const token = localStorage.getItem("token");
+
+    function authHeaders() {
+      return { "Content-Type": "application/json", "Authorization": `Bearer ${token}` };
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, { ...options, headers: { ...authHeaders(), ...(options.headers||{}) } });
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (e) {}
+      if (!res.ok) throw new Error((data && (data.detail || data.message)) || `HTTP ${res.status}`);
+      return data;
+    }
+
+    
+function normalizeDate(raw) {
+  if (!raw) return "";
+  const [y, m, d] = raw.split("-");
+  return `${parseInt(d)}/${parseInt(m)}/${y}`;  // <-- DD/MM/YYYY
+}
+
+
+    async function loadPatient() {
+      try {
+        const data = await apiFetch(`${API_BASE}/patient/me`);
+        const p = data.patient || {};
+        document.getElementById("patient-details").innerHTML = `
+          <div><strong>Name:</strong> ${p.user_name || "-"}</div>
+          <div><strong>Email:</strong> ${p.email || "-"}</div>
+          <div><strong>Phone:</strong> ${p.phone_no || "-"}</div>
+          <div><strong>Role:</strong> ${p.role || "-"}</div>`;
+      } catch (e) {
+        document.getElementById("patient-details").innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+      }
+    }
+
+    async function loadConsultations() {
+      const host = document.getElementById("consultations");
+      host.innerHTML = `<div class="status">Loading…</div>`;
+      try {
+        const data = await apiFetch(`${API_BASE}/patient/my_consultations`);
+        const rows = (data.consultations || []).map(c => `
+          <tr>
+            <td>${c.patient_name || "-"}</td>
+            <td>${c.doctor_name || "-"}</td>
+            <td>${c.consultation_date || "-"}</td>
+            <td>${c.slot || "-"}</td>
+            <td>${c.bill || "-"}</td>
+          </tr>`).join("");
+        host.innerHTML = rows
+          ? `<div class="card"><table>
+              <thead><tr>
+                <th>Patient</th><th>Doctor</th><th>Date</th><th>Slot</th><th>Bill</th>
+              </tr></thead>
+              <tbody>${rows}</tbody>
+            </table></div>`
+          : `<div class="status">No consultations found.</div>`;
+      } catch (e) {
+        host.innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+      }
+    }
+
+    async function checkAvailability() {
+      const doctor_name = document.getElementById("doctorName").value.trim();
+      const rawDate = document.getElementById("date").value.trim();
+const date = normalizeDate(rawDate);  // already in DD/MM/YYYY
+
+      const out = document.getElementById("availableSlots");
+      out.innerHTML = `<div class="status">Checking…</div>`;
+      try {
+        const data = await apiFetch(`${API_BASE}/patient/available_slots`, {
+          method: "POST",
+          body: JSON.stringify({ doctor_name, date })
+        });
+        const slots = data.available_slots || [];
+        const slotBtns = slots.map(s => `<button class="slot-btn" onclick="prefillBooking('${data.doctor_name}','${data.date}','${s}')">Slot ${s}</button>`).join("");
+        out.innerHTML = `
+          <div class="card">
+            <div><strong>Doctor:</strong> ${data.doctor_name}</div>
+            <div><strong>Date:</strong> ${data.date}</div>
+            <div class="slots">${slotBtns || '<span class="muted">No slots available</span>'}</div>
+          </div>`;
+      } catch (e) {
+        out.innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+      }
+    }
+
+    function prefillBooking(doctor, date, slot) {
+      document.getElementById("bookDoctor").value = doctor;
+      document.getElementById("bookDate").value = date;
+      document.getElementById("bookSlot").value = slot;
+      document.getElementById("book").scrollIntoView({behavior:'smooth'});
+    }
+
+    async function bookConsultation(){
+      const doctor_name = document.getElementById("bookDoctor").value.trim();
+      const rawDate = document.getElementById("bookDate").value.trim();
+const date = normalizeDate(rawDate);  // already in DD/MM/YYYY
+
+      const slot = document.getElementById("bookSlot").value.trim();
+      const bill = document.getElementById("bookBill").value;
+
+      const btn = document.getElementById("bookBtn");
+      const status = document.getElementById("bookingStatus");
+      status.innerHTML = "";
+      btn.disabled = true; btn.textContent = "Booking…";
+
+      try {
+        const payload = { doctor_name, date, slot, bill };
+        await apiFetch(`${API_BASE}/patient/book_consultation`, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        status.innerHTML = `<div class="status success">✅ Consultation booked</div>`;
+      } catch (e) {
+        status.innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = "Book Now";
+      }
+    }
+
+
+
+
+    // 🔹 New function for /get_availab
+ async function loadAllAvailability() {
+  const host = document.getElementById("allAvail");
+  host.innerHTML = `<div class="status">Loading…</div>`;
+
+  try {
+    const data = await apiFetch(`${API_BASE}/patient/get_availab`);
+
+    if (!data.users || data.users.length === 0) {
+      host.innerHTML = `<div class="status">No availability found.</div>`;
+      return;
+    }
+
+    // Build table rows
+    const rows = data.users.map(user => {
+      return `
+        <tr>
+          <td>${user.doctor_name}</td>
+          <td>${user.date_of_con}</td>
+          <td>${user.slot}</td>
+          <td>${user.is_available ? "✅ Yes" : "❌ No"}</td>
+        </tr>`;
+    }).join("");
+
+    // Render table
+    host.innerHTML = `
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Date</th>
+              <th>Slot</th>
+              <th>Available</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (e) {
+    host.innerHTML = `<div class="status error">❌ ${e.message}</div>`;
+  }
+
+}
+
+
+
+
+    loadPatient();
+  </script>
+</body>
+</html>

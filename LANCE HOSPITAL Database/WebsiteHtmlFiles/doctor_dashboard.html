@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LANCE Doctor Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #eef1f7;
+      color: #333;
+    }
+
+    header {
+      background: linear-gradient(135deg, #FF914D, #FF6A3D);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #FF6A3D;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input, select, button {
+      margin-top: 5px;
+      padding: 10px;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      display: block;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: linear-gradient(135deg, #FF914D, #FF6A3D);
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #FF7E42, #FF5433);
+    }
+
+    pre {
+      background: #f8f9fb;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Doctor Dashboard</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Welcome, Doctor</h2>
+    </div>
+
+    <div class="card">
+      <h2>Set Availability</h2>
+      <label for="dateInput">Select Date:</label>
+      <input type="date" id="dateInput">
+
+      <label for="slotSelect">Select Time Slot:</label>
+      <select id="slotSelect"></select>
+
+      <button onclick="submitAvailability()">Submit Availability</button>
+
+      
+      <pre id="availabilityOutput">No data yet...</pre>
+    </div>
+  </div>
+
+  <script>
+    // Populate slot dropdown
+    function generateTimeSlots() {
+      const slots = [];
+      for (let h = 8; h < 20; h++) {
+        slots.push(`${String(h).padStart(2,'0')}:00-${String(h).padStart(2,'0')}:30`);
+        slots.push(`${String(h).padStart(2,'0')}:30-${String(h+1).padStart(2,'0')}:00`);
+      }
+      return slots;
+    }
+
+    const slotSelect = document.getElementById("slotSelect");
+    generateTimeSlots().forEach(slot => {
+      const option = document.createElement("option");
+      option.value = slot;
+      option.textContent = slot;
+      slotSelect.appendChild(option);
+    });
+
+    async function submitAvailability() {
+      const rawDate = document.getElementById("dateInput").value;
+      if (!rawDate) return alert("Please select a date");
+      const [y,m,d] = rawDate.split("-");
+      const date = `${parseInt(d)}/${parseInt(m)}/${y}`; // DD/MM/YYYY
+
+      const slot = document.getElementById("slotSelect").value;
+      if (!slot) return alert("Please select a slot");
+
+      const token = localStorage.getItem("token");
+
+      await fetch("http://127.0.0.1:8000/doctor/availability", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ date, slot })
+      });
+
+      // Only show success message
+      const output = document.getElementById("availabilityOutput");
+      output.textContent = "✅ Slot scheduled";
+      output.style.color = "#10b981"; // green
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LANCE Staff Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("static/loginbg.gif") no-repeat center center fixed;
+      background-size: 100% 100%;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      background: linear-gradient(135deg, #FF914D, #FF6A3D);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: 800;
+      width: 100%;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .staff-info {
+      font-size: 14px;
+      margin-top: 8px;
+      opacity: 0.9;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    h2 {
+      margin: 20px 0 10px;
+      font-size: 22px;
+      color: #333;
+    }
+
+    .card {
+      background: #fff;
+      border-left: 5px solid #FF6A3D;
+      padding: 16px;
+      border-radius: 12px;
+      margin: 10px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: linear-gradient(135deg, #FF914D, #FF6A3D);
+      color: #fff;
+    }
+
+    tr:nth-child(even) { background: #fafafa; }
+
+    .btn {
+      background: linear-gradient(135deg, #FF914D, #FF6A3D);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #FF7E42, #FF5433);
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background: #a71d2a;
+    }
+
+    .status {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+    }
+    .success { background: #ecfdf5; border-color: #10b981; }
+    .error { background: #fef2f2; border-color: #ef4444; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    LANCE STAFF
+    <div class="staff-info">
+      Staff: <span id="staffName">Loading...</span> |
+      Token: <span id="staffToken">Loading...</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>User Database</h2>
+    <button class="btn" onclick="fetchAllUsers()">View All Users</button>
+    <div id="allUsersOutput" class="card"></div>
+
+    <h2>Consultations</h2>
+    <button class="btn" onclick="fetchConsultations()">View Consultations</button>
+    <div id="consultationsOutput" class="card"></div>
+
+    <h2>Doctor Availability</h2>
+    <button class="btn" onclick="fetchAvailability()">View Availability</button>
+    <div id="availabilityOutput" class="card"></div>
+  </div>
+
+  <script>
+    // === Load staff info ===
+    const token = localStorage.getItem("token");
+    const staffName = localStorage.getItem("staffName") || localStorage.getItem("username") || "Unknown";
+
+    document.getElementById("staffToken").textContent = token || "No Token Found";
+    document.getElementById("staffName").textContent = staffName;
+
+    // === Generic fetch helper ===
+    async function apiFetch(url, outputDivId) {
+      const outputDiv = document.getElementById(outputDivId);
+      outputDiv.innerHTML = "Loading...";
+
+      if (!token) {
+        outputDiv.innerHTML = "<p style='color:red;'>No token found! Please login again.</p>";
+        return null;
+      }
+
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + token }
+        });
+
+        if (!response.ok) {
+          const text = await response.text();
+          outputDiv.innerHTML = `<div class="status error">Error ${response.status}: ${text}</div>`;
+          return null;
+        }
+
+        return await response.json();
+      } catch (err) {
+        outputDiv.innerHTML = `<div class="status error">Error: ${err}</div>`;
+        return null;
+      }
+    }
+
+    // === Fetch All Users ===
+    async function fetchAllUsers() {
+      const data = await apiFetch("http://127.0.0.1:8000/staff/all_user_list", "allUsersOutput");
+      if (!data) return;
+
+      const users = Array.isArray(data) ? data : data.users || [];
+      const outputDiv = document.getElementById("allUsersOutput");
+
+      if (users.length === 0) {
+        outputDiv.innerHTML = "<div class='status'>No users found.</div>";
+        return;
+      }
+
+      let html = "<table><tr><th>Username</th><th>Email</th><th>Role</th><th>Action</th></tr>";
+      users.forEach(user => {
+        html += `<tr>
+          <td>${user.user_name}</td>
+          <td>${user.email}</td>
+          <td>${user.role}</td>
+          <td><button class="delete-btn" onclick="deleteUser('${user.user_name}')">Delete</button></td>
+        </tr>`;
+      });
+      html += "</table>";
+      outputDiv.innerHTML = html;
+    }
+
+    // === Fetch Consultations ===
+    async function fetchConsultations() {
+      const data = await apiFetch("http://127.0.0.1:8000/staff/get_consult", "consultationsOutput");
+      if (!data) return;
+
+      const consults = Array.isArray(data) ? data : data.users || [];
+      const outputDiv = document.getElementById("consultationsOutput");
+
+      if (consults.length === 0) {
+        outputDiv.innerHTML = "<div class='status'>No consultations found.</div>";
+        return;
+      }
+
+      let html = "<table><tr><th>Patient Name</th><th>Doctor Name</th><th>Date</th></tr>";
+      consults.forEach(item => {
+        html += `<tr>
+          <td>${item.patient_name}</td>
+          <td>${item.doctor_name}</td>
+          <td>${item.consultation_date}</td>
+        </tr>`;
+      });
+      html += "</table>";
+      outputDiv.innerHTML = html;
+    }
+
+    // === Fetch Availability ===
+    async function fetchAvailability() {
+      const data = await apiFetch("http://127.0.0.1:8000/staff/get_avail", "availabilityOutput");
+      if (!data) return;
+
+      const doctors = Array.isArray(data) ? data : data.users || [];
+      const outputDiv = document.getElementById("availabilityOutput");
+
+      if (doctors.length === 0) {
+        outputDiv.innerHTML = "<div class='status'>No availability data found.</div>";
+        return;
+      }
+
+      let html = "<table><tr><th>Doctor</th><th>Date</th><th>Slot</th><th>Available</th></tr>";
+      doctors.forEach(item => {
+        html += `<tr>
+          <td>${item.doctor_name}</td>
+          <td>${item.date_of_con}</td>
+          <td>${item.slot}</td>
+          <td>${item.is_available ? "✅ Yes" : "❌ No"}</td>
+        </tr>`;
+      });
+      html += "</table>";
+      outputDiv.innerHTML = html;
+    }
+
+    // === Delete User ===
+    async function deleteUser(userName) {
+      if (!confirm(`Are you sure you want to delete ${userName}?`)) return;
+
+      try {
+        const response = await fetch(`http://127.0.0.1:8000/staff/user/${userName}`, {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + token }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert("User deleted successfully!");
+          fetchAllUsers();
+        } else {
+          alert("Failed to delete user: " + JSON.stringify(data));
+        }
+      } catch (err) {
+        alert("Error: " + err);
+      }
+    }
+  </script>
+</body>
+</html>

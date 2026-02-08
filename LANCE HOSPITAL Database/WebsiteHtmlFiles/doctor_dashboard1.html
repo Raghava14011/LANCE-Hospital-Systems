@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f7fa;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select, button {
+      margin-top: 5px;
+      padding: 8px;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    pre {
+      background: #ecf0f1;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Doctor Dashboard</h1>
+
+  <div class="card">
+    <h2>Welcome, <span id="doctorName">Doctor</span></h2>
+    <p><strong>Token:</strong> <span id="doctorToken"></span></p>
+  </div>
+
+  <div class="card">
+    <h2>Set Availability</h2>
+    <label for="dateInput">Select Date:</label>
+    <input type="date" id="dateInput">
+
+    <label for="slotSelect">Select Time Slot:</label>
+    <select id="slotSelect"></select>
+
+    <button onclick="submitAvailability()">Submit Availability</button>
+
+    <h3>API Response:</h3>
+    <pre id="availabilityOutput">No data yet...</pre>
+  </div>
+
+  <script>
+    // Example: after login, store token & doctor name in localStorage
+    // localStorage.setItem("doctorName", "Dr. Raghava");
+    // localStorage.setItem("token", "YOUR_JWT_TOKEN_HERE");
+
+    // Load doctor info
+    document.getElementById("doctorName").textContent = localStorage.getItem("doctorName") || "Unknown Doctor";
+    document.getElementById("doctorToken").textContent = localStorage.getItem("token") || "No token found";
+
+    // Generate time slots (8:00 AM – 8:00 PM)
+    function generateTimeSlots() {
+      const slots = [];
+      let startHour = 8;
+      let endHour = 20;
+      for (let h = startHour; h < endHour; h++) {
+        slots.push(`${String(h).padStart(2, '0')}:00-${String(h).padStart(2, '0')}:30`);
+        slots.push(`${String(h).padStart(2, '0')}:30-${String(h+1).padStart(2, '0')}:00`);
+      }
+      return slots;
+    }
+
+    // Populate dropdown
+    const slotSelect = document.getElementById("slotSelect");
+    generateTimeSlots().forEach(slot => {
+      let option = document.createElement("option");
+      option.value = slot;
+      option.textContent = slot;
+      slotSelect.appendChild(option);
+    });
+
+    // Submit availability to backend
+    async function submitAvailability() {
+      const date = document.getElementById("dateInput").value;
+      const slot = document.getElementById("slotSelect").value;
+      const token = localStorage.getItem("token");
+
+      if (!date || !slot) {
+        alert("Please select both date and slot.");
+        return;
+      }
+
+      const response = await fetch("http://127.0.0.1:8000/doctor/availability", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ date: date, slot: slot })
+      });
+
+      const result = await response.json();
+      document.getElementById("availabilityOutput").textContent = JSON.stringify(result, null, 2);
+    }
+  </script>
+</body>
+</html>

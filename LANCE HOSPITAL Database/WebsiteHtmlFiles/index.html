@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LANCE - Welcome</title>
+  <style>
+    body {
+    
+      font-family: Arial, sans-serif;
+      margin: 0;
+      text-align: center;
+      background: url('static/bg_op1.gif') no-repeat center center fixed; 
+      /* background: url('static/IndexBackground1.gif') no-repeat center center fixed; */
+      background-size: cover;
+      color: #333;
+    }
+
+    .container {
+      margin-top: 60px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 30px;
+      border-radius: 15px;
+      width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 32px;
+      color: #f45e18;
+    }
+
+    p {
+      font-size: 16px;
+      color: #444;
+    }
+
+    button {
+      margin: 15px;
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #FF7E42;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #f45e18;
+    }
+
+    .doctors-section {
+      margin: 60px auto;
+      max-width: 100%;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .doctors-section h2 {
+      text-align: center;
+      color: #FF7E42;
+      margin-bottom: 20px;
+    }
+
+    .scroll-container {
+      display: flex;
+      gap: 20px;
+      animation: scroll-left 40s linear infinite;
+      margin-bottom: 40px;
+    }
+
+    .scroll-container.reverse {
+      animation: scroll-right 40s linear infinite;
+      margin-bottom: 0;
+    }
+
+    .doctor-card {
+      flex: 0 0 auto;
+      width: 220px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .doctor-card:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0px 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .doctor-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .doctor-card h3 {
+      margin: 10px 0 5px 0;
+      color: #FF7E42;
+    }
+
+    .doctor-card p {
+      font-size: 13px;
+      color: #555;
+    }
+
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes scroll-right {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    .about-us {
+      max-width: 900px;
+      margin: 60px auto;
+      padding: 30px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .about-us h2 {
+      color: #FF7E42;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .contact {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .contact h2 {
+      color: #FF7E42;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LANCE</h1>
+    <p>Welcome to LANCE — your AI-powered health assistant.<br>
+       Book consultations, connect with top doctors, and manage your healthcare seamlessly.</p>
+
+    <p>Do you want to login, create a new account, or create a user?</p>
+<button onclick="window.location.href='login.html'">Login</button>
+<button onclick="window.location.href='register.html'">Create Account</button>
+<button onclick="window.location.href='http://127.0.0.1:5000'">Try LANCE AI</button>
+
+  </div>
+  
+
+  <div class="doctors-section">
+    <h2>Meet Our Specialists</h2>
+
+    <!-- Upper Scrolling Row -->
+    <div class="scroll-container">
+      <div class="doctor-card"><img src="static/drSharmaa.jpeg"><h3>Dr. Sharma</h3><p>Cardiologist</p></div>
+      <div class="doctor-card"><img src="static/drMen.avif"><h3>Dr. Menon</h3><p>Neurologist</p></div>
+      <div class="doctor-card"><img src="static/drReddy.png"><h3>Dr. Reddy</h3><p>Dermatologist</p></div>
+      <div class="doctor-card"><img src="static/drPatel.png"><h3>Dr. Patel</h3><p>Pediatrician</p></div>
+      <div class="doctor-card"><img src="static/drKhan.jpeg"><h3>Dr. Khan</h3><p>Orthopedic</p></div>
+      <div class="doctor-card"><img src="static/drGupta.webp"><h3>Dr. Gupta</h3><p>Oncologist</p></div>
+      <div class="doctor-card"><img src="static/drThomas.jpeg"><h3>Dr. Thomas</h3><p>Psychiatrist</p></div>
+      <div class="doctor-card"><img src="static/drSingh.jpeg"><h3>Dr. Singh</h3><p>ENT Specialist</p></div>
+      <div class="doctor-card"><img src="static/drIyer.jpeg"><h3>Dr. Iyer</h3><p>Endocrinologist</p></div>
+      <div class="doctor-card"><img src="dstatic/drBan.jpeg"><h3>Dr. Banerjee</h3><p>Gastroenterologist</p></div>
+
+      <!-- Duplicate for seamless loop -->
+      <div class="doctor-card"><img src="static/drSharmaa.jpeg"><h3>Dr. Sharma</h3><p>Cardiologist</p></div>
+      <div class="doctor-card"><img src="static/drMen.avif"><h3>Dr. Menon</h3><p>Neurologist</p></div>
+      <div class="doctor-card"><img src="static/drReddy.png"><h3>Dr. Reddy</h3><p>Dermatologist</p></div>
+      <div class="doctor-card"><img src="static/drPatel.png"><h3>Dr. Patel</h3><p>Pediatrician</p></div>
+      <div class="doctor-card"><img src="static/drKhan.jpeg"><h3>Dr. Khan</h3><p>Orthopedic</p></div>
+      <div class="doctor-card"><img src="static/drGupta.webp"><h3>Dr. Gupta</h3><p>Oncologist</p></div>
+      <div class="doctor-card"><img src="static/drThomas.jpeg"><h3>Dr. Thomas</h3><p>Psychiatrist</p></div>
+      <div class="doctor-card"><img src="static/drSingh.jpeg"><h3>Dr. Singh</h3><p>ENT Specialist</p></div>
+      <div class="doctor-card"><img src="static/drIyer.jpeg"><h3>Dr. Iyer</h3><p>Endocrinologist</p></div>
+      <div class="doctor-card"><img src="static/drBan.jpeg"><h3>Dr. Banerjee</h3><p>Gastroenterologist</p></div>
+    </div>
+
+    <!-- Lower Scrolling Row -->
+    <div class="scroll-container reverse">
+      <div class="doctor-card"><img src="static/drVerma.png"><h3>Dr. Verma</h3><p>Ophthalmologist</p></div>
+      <div class="doctor-card"><img src="static/drDas.jpeg"><h3>Dr. Das</h3><p>Nephrologist</p></div>
+      <div class="doctor-card"><img src="static/drJos.jpeg"><h3>Dr. Joseph</h3><p>Hematologist</p></div>
+      <div class="doctor-card"><img src="static/drFer.png"><h3>Dr. Fernandes</h3><p>Pulmonologist</p></div>
+      <div class="doctor-card"><img src="static/drmur.jpeg"><h3>Dr. Mukherjee</h3><p>Urologist</p></div>
+      <div class="doctor-card"><img src="static/drali.jpeg"><h3>Dr. Ali</h3><p>General Physician</p></div>
+      <div class="doctor-card"><img src="doc17.jpg"><h3>Dr. Nair</h3><p>Rheumatologist</p></div>
+      <div class="doctor-card"><img src="doc18.jpg"><h3>Dr. Rao</h3><p>Plastic Surgeon</p></div>
+      <div class="doctor-card"><img src="doc19.jpg"><h3>Dr. Kapoor</h3><p>Radiologist</p></div>
+      <div class="doctor-card"><img src="doc20.jpg"><h3>Dr. Pillai</h3><p>Pathologist</p></div>
+
+      <!-- Duplicate for seamless loop -->
+      <div class="doctor-card"><img src="static/drVerma.png"><h3>Dr. Verma</h3><p>Ophthalmologist</p></div>
+      <div class="doctor-card"><img src="static/drDas.jpeg"><h3>Dr. Das</h3><p>Nephrologist</p></div>
+      <div class="doctor-card"><img src="static/drJos.jpeg"><h3>Dr. Joseph</h3><p>Hematologist</p></div>
+      <div class="doctor-card"><img src="static/drFer.png"><h3>Dr. Fernandes</h3><p>Pulmonologist</p></div>
+      <div class="doctor-card"><img src="static/drmur.jpeg"><h3>Dr. Mukherjee</h3><p>Urologist</p></div>
+      <div class="doctor-card"><img src="static/drali.jpeg"><h3>Dr. Ali</h3><p>General Physician</p></div>
+      <div class="doctor-card"><img src="doc17.jpg"><h3>Dr. Nair</h3><p>Rheumatologist</p></div>
+      <div class="doctor-card"><img src="doc18.jpg"><h3>Dr. Rao</h3><p>Plastic Surgeon</p></div>
+      <div class="doctor-card"><img src="doc19.jpg"><h3>Dr. Kapoor</h3><p>Radiologist</p></div>
+      <div class="doctor-card"><img src="doc20.jpg"><h3>Dr. Pillai</h3><p>Pathologist</p></div>
+    </div>
+  </div>
+
+  <div class="about-us">
+    <h2>About Us</h2>
+    <p>
+      At LANCE, our vision is simple yet powerful: to make healthcare accessible, reliable, and personal for everyone, no matter where they are. 
+      We believe that in today’s fast-moving world, healthcare should not be limited by distance, time, or access to specialists. 
+      That’s why we have built LANCE — a platform where cutting-edge AI technology meets world-class medical expertise. 
+      Our goal is to connect you to top doctors and specialists seamlessly, making quality healthcare just a click away.
+    </p>
+    <p>
+      We are driven by the mission to eliminate the barriers that keep patients from receiving timely care. 
+      From rural villages to bustling cities, millions of people struggle to get proper medical consultations. 
+      Whether it’s due to geographical constraints, financial burdens, or lack of awareness, access to expert medical advice is often limited. 
+      At LANCE, we aim to bridge this gap. By combining AI-powered assistance with direct connections to trusted doctors, 
+      we ensure that everyone can make informed health decisions at the right time.
+    </p>
+    <p>
+      Our AI health assistant is designed to help you navigate your symptoms, book consultations, 
+      and stay informed about your health needs. But beyond technology, what makes LANCE unique is our network of world-class specialists 
+      who are committed to patient care. We carefully onboard doctors from diverse fields — from cardiology and neurology to dermatology, 
+      pediatrics, and beyond — so that no matter your concern, you’ll always find the right expert here.
+    </p>
+    <p>
+      Healthcare is not just about treatment — it’s about trust, compassion, and ongoing support. 
+      That’s why we built LANCE not just as a consultation platform, but as a partner in your health journey. 
+      We value privacy, transparency, and the human connection at the heart of medicine. 
+      With us, you’re not just booking an appointment; you’re gaining a healthcare companion who puts your well-being first.
+    </p>
+    <p>
+      Our promise is to keep innovating so that quality healthcare becomes universal. 
+      Whether you’re booking a consultation from your home, managing follow-ups, 
+      or simply looking for reliable medical information, LANCE is here to support you every step of the way. 
+      Together, we want to create a future where healthcare is inclusive, equitable, and available to everyone — 
+      because good health should not be a privilege, it should be a right.
+    </p>
+  </div>
+
+  <div class="contact">
+    <h2>Contact Us</h2>
+    <p><strong>Name:</strong> Sandra</p>
+    <p><strong>Phone:</strong> 8867269971</p>
+    <p><strong>Email:</strong> Sandra@gmail.com</p>
+    <p><strong>Department:</strong> CSE, CMRIT</p>
+  </div>
+</body>
+</html>

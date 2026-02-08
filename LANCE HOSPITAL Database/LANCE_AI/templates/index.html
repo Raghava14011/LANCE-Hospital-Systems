@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LANCE AI - Doctor Image Analyzer</title>
+    <style>
+        body { 
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: url('bg_op1.gif') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        
+
+        .container {
+            position: relative; /* Keep content above overlay */
+            z-index: 1;
+            background: rgba(0,0,0,0.5);
+            padding: 50px 60px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            max-width: 700px;
+            width: 90%;
+        }
+
+        h1 { 
+            font-size: 48px; 
+            margin-bottom: 30px; 
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+
+        form { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 20px;
+        }
+
+        input[type="file"] { 
+            padding: 12px; 
+            border-radius: 10px; 
+            border: none; 
+            background: rgba(255,255,255,0.2); 
+            color: white; 
+            font-size: 18px;
+            width: 100%;
+        }
+
+        input[type="submit"] { 
+            padding: 15px 35px; 
+            font-size: 20px;
+            background: #FF4500; 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        input[type="submit"]:hover { 
+            background: #FF7E42; 
+            transform: scale(1.05);
+        }
+
+        pre { 
+            text-align: left; 
+            background: rgba(255,255,255,0.15); 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-top: 40px; 
+            overflow-x: auto;
+            font-size: 18px;
+            color: white;
+        }
+
+        h2 {
+            margin-top: 40px;
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LANCE AI - Doctor Image Analyzer</h1>
+        <form method="post" enctype="multipart/form-data">
+            <input type="file" name="file" accept="image/*" required>
+            <input type="submit" value="Analyze">
+        </form>
+
+        {% if analysis %}
+            <h2>Analysis Result:</h2>
+            <pre>{{ analysis }}</pre>
+        {% endif %}
+    </div>
+</body>
+</html>
